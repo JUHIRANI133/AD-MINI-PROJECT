@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placement Eligibility Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">◈</span>
+    <span>PlacementAI</span>
+  </div>
+  <div class="nav-links">
+    <a href="#predictor">Predictor</a>
+    <a href="#analytics">Analytics</a>
+    <a href="#batch">Batch</a>
+    <a href="#about">About</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="hero-inner">
+    <span class="tag">ML-Powered · Scikit-learn</span>
+    <h1>Placement<br><em>Eligibility</em><br>Predictor</h1>
+    <p>Predict your campus placement readiness using Logistic Regression &amp; Decision Tree Classifier trained on 1,000 student profiles.</p>
+    <a href="#predictor" class="cta-btn">Try the Predictor ↓</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-pill"><span class="stat-num">{{ meta.dataset_size }}</span><span>Training samples</span></div>
+    <div class="stat-pill"><span class="stat-num">{{ meta.logistic_metrics.accuracy }}%</span><span>LR Accuracy</span></div>
+    <div class="stat-pill"><span class="stat-num">{{ meta.decision_tree_metrics.accuracy }}%</span><span>DT Accuracy</span></div>
+    <div class="stat-pill"><span class="stat-num">6</span><span>Input features</span></div>
+  </div>
+</header>
+
+<!-- ── PREDICTOR ── -->
+<section id="predictor" class="section">
+  <div class="section-header">
+    <h2>Student Profile Predictor</h2>
+    <p>Adjust your parameters and predict placement eligibility in real time.</p>
+  </div>
+
+  <div class="predictor-grid">
+
+    <!-- Form panel -->
+    <div class="card form-card">
+      <div class="algo-toggle">
+        <span class="toggle-label">Algorithm</span>
+        <div class="toggle-group">
+          <button class="toggle-btn active" data-algo="logistic">Logistic Regression</button>
+          <button class="toggle-btn" data-algo="decision_tree">Decision Tree</button>
+        </div>
+      </div>
+
+      <div class="fields">
+
+        <div class="field-row">
+          <div class="field">
+            <label>CGPA <span class="field-range">(4 – 10)</span></label>
+            <div class="slider-row">
+              <input type="range" id="cgpa" min="4" max="10" step="0.1" value="7.5">
+              <span class="val-badge" id="cgpa-val">7.5</span>
+            </div>
+            <div class="field-hint" id="cgpa-hint"></div>
+          </div>
+          <div class="field">
+            <label>Aptitude Score <span class="field-range">(0 – 100)</span></label>
+            <div class="slider-row">
+              <input type="range" id="aptitude" min="0" max="100" step="1" value="65">
+              <span class="val-badge" id="aptitude-val">65</span>
+            </div>
+            <div class="field-hint" id="aptitude-hint"></div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Communication Skills <span class="field-range">(1 – 10)</span></label>
+            <div class="slider-row">
+              <input type="range" id="communication" min="1" max="10" step="1" value="7">
+              <span class="val-badge" id="communication-val">7</span>
+            </div>
+            <div class="field-hint" id="communication-hint"></div>
+          </div>
+          <div class="field">
+            <label>Programming Skills <span class="field-range">(1 – 10)</span></label>
+            <div class="slider-row">
+              <input type="range" id="programming" min="1" max="10" step="1" value="7">
+              <span class="val-badge" id="programming-val">7</span>
+            </div>
+            <div class="field-hint" id="programming-hint"></div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Projects Completed <span class="field-range">(0 – 15)</span></label>
+            <div class="slider-row">
+              <input type="range" id="projects" min="0" max="15" step="1" value="3">
+              <span class="val-badge" id="projects-val">3</span>
+            </div>
+            <div class="field-hint" id="projects-hint"></div>
+          </div>
+          <div class="field">
+            <label>Internship Experience</label>
+            <select id="internships" class="styled-select">
+              <option value="0">No internship</option>
+              <option value="1">1 Internship</option>
+              <option value="2">2 or more</option>
+            </select>
+          </div>
+        </div>
+
+      </div><!-- /fields -->
+
+      <button class="predict-btn" id="predict-btn">
+        <span id="btn-text">Predict Eligibility</span>
+        <span id="btn-loader" class="btn-loader hidden"></span>
+      </button>
+    </div>
+
+    <!-- Result panel -->
+    <div class="card result-card" id="result-panel">
+      <div id="result-placeholder" class="placeholder-state">
+        <div class="placeholder-icon">◈</div>
+        <p>Configure your profile<br>and click Predict</p>
+      </div>
+      <div id="result-content" class="hidden">
+        <div class="verdict-row">
+          <div id="verdict-chip" class="verdict-chip"></div>
+          <div class="prob-display">
+            <span id="prob-num" class="prob-num"></span>
+            <span class="prob-label">placement<br>probability</span>
+          </div>
+        </div>
+        <div class="prob-track">
+          <div id="prob-fill" class="prob-fill"></div>
+        </div>
+        <p id="algo-used" class="algo-tag"></p>
+
+        <div class="contribs-section">
+          <h4>Feature Contributions</h4>
+          <div id="contribs-list" class="contribs-list"></div>
+        </div>
+
+        <div id="verdict-tips" class="verdict-tips"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── ANALYTICS ── -->
+<section id="analytics" class="section dark-section">
+  <div class="section-header light">
+    <h2>Model Analytics</h2>
+    <p>Performance metrics of both trained models on the test set.</p>
+  </div>
+  <div class="metrics-grid" id="metrics-grid">
+    <!-- filled by JS -->
+  </div>
+  <div class="compare-table-wrap">
+    <table class="compare-table" id="compare-table">
+      <thead>
+        <tr><th>Metric</th><th>Logistic Regression</th><th>Decision Tree</th></tr>
+      </thead>
+      <tbody id="compare-tbody"></tbody>
+    </table>
+  </div>
+  <div class="fi-section">
+    <h3>Feature Importance</h3>
+    <div id="fi-bars" class="fi-bars"></div>
+  </div>
+</section>
+
+<!-- ── BATCH ── -->
+<section id="batch" class="section">
+  <div class="section-header">
+    <h2>Batch Prediction</h2>
+    <p>Paste a CSV (name,cgpa,aptitude,communication,programming,projects,internships) and predict for multiple students at once.</p>
+  </div>
+  <div class="batch-layout">
+    <div class="card">
+      <label class="field-label">CSV Input</label>
+      <textarea id="batch-input" class="batch-textarea" rows="8" placeholder="name,cgpa,aptitude_score,communication,programming,projects,internships
+Alice,8.5,80,8,9,5,1
+Bob,6.2,55,5,6,2,0
+Carol,7.8,72,7,8,4,2"></textarea>
+      <button class="predict-btn" id="batch-btn" style="margin-top:1rem;">Run Batch Prediction</button>
+    </div>
+    <div class="card">
+      <label class="field-label">Results</label>
+      <div id="batch-results" class="batch-results">
+        <p class="muted-text">Results will appear here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about" class="section dark-section">
+  <div class="section-header light">
+    <h2>About This Project</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-card">
+      <div class="about-icon">⚙</div>
+      <h3>Tech Stack</h3>
+      <ul>
+        <li>Python 3 · Flask</li>
+        <li>Scikit-learn (LR + DT)</li>
+        <li>Pandas · NumPy</li>
+        <li>Vanilla JS · CSS3</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <div class="about-icon">📊</div>
+      <h3>Dataset</h3>
+      <ul>
+        <li>1,000 synthetic student records</li>
+        <li>6 feature dimensions</li>
+        <li>80/20 train-test split</li>
+        <li>5-fold cross validation</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <div class="about-icon">🤖</div>
+      <h3>Models</h3>
+      <ul>
+        <li>Logistic Regression (L2)</li>
+        <li>Decision Tree (depth 6)</li>
+        <li>StandardScaler normalisation</li>
+        <li>ROC-AUC evaluation</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <div class="about-icon">🎯</div>
+      <h3>Features</h3>
+      <ul>
+        <li>CGPA · Aptitude Score</li>
+        <li>Communication Skills</li>
+        <li>Programming Skills</li>
+        <li>Projects · Internships</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Placement Eligibility Predictor · Built with Flask + Scikit-learn · <span id="year"></span></p>
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

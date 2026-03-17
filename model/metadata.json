@@ -1,0 +1,73 @@
+{
+  "features": [
+    "cgpa",
+    "aptitude_score",
+    "communication",
+    "programming",
+    "projects",
+    "internships"
+  ],
+  "dataset_size": 1000,
+  "placement_rate": 59.7,
+  "dataset": {
+    "total_rows": 1000,
+    "placed": 597,
+    "not_placed": 403
+  },
+  "models": {
+    "logistic": {
+      "test_accuracy": 89.0,
+      "cv_mean": 86.8,
+      "cv_std": 3.43
+    },
+    "decision_tree": {
+      "test_accuracy": 74.5,
+      "cv_mean": 76.7,
+      "cv_std": 3.87
+    }
+  },
+  "logistic_metrics": {
+    "accuracy": 89.0,
+    "precision": 89.4,
+    "recall": 92.4,
+    "f1_score": 90.9,
+    "roc_auc": 94.8,
+    "cv_mean": 86.8,
+    "cv_std": 3.43
+  },
+  "decision_tree_metrics": {
+    "accuracy": 74.5,
+    "precision": 76.6,
+    "recall": 82.4,
+    "f1_score": 79.4,
+    "roc_auc": 80.4,
+    "cv_mean": 76.7,
+    "cv_std": 3.87
+  },
+  "feature_importance": {
+    "cgpa": {
+      "lr": 22.8,
+      "dt": 26.9
+    },
+    "aptitude_score": {
+      "lr": 20.3,
+      "dt": 26.4
+    },
+    "communication": {
+      "lr": 17.6,
+      "dt": 14.8
+    },
+    "programming": {
+      "lr": 24.6,
+      "dt": 25.7
+    },
+    "projects": {
+      "lr": 8.7,
+      "dt": 6.1
+    },
+    "internships": {
+      "lr": 6.0,
+      "dt": 0.0
+    }
+  }
+}
